@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AR Сборка ПК - Обучение с дополненной реальностью</title>
+    <!-- Подключаем A-Frame и AR.js -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        /* Шапка сайта */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Навигация по вкладкам */
+        .tabs {
+            display: flex;
+            background: white;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            background: #f0f0f0;
+            color: #667eea;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Основной контент */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Контейнер для AR-сцены внутри вкладки */
+        .ar-container {
+            width: 100%;
+            height: 60vh;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #667eea;
+            background: #000;
+        }
+
+        /* Кнопки управления AR (поверх сцены) */
+        .ar-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.8);
+            padding: 10px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        .ar-controls button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Информационное табло AR */
+        .ar-info {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            font-size: 14px;
+        }
+
+        /* Карточки для компонентов */
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .component-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .component-card h3 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        /* Тест */
+        .quiz-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .quiz-question {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            background: #f0f0f0;
+        }
+
+        .quiz-button {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .quiz-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .quiz-result.success { background: #d4edda; color: #155724; }
+        .quiz-result.error { background: #f8d7da; color: #721c24; }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🖥️ AR Сборка ПК</h1>
+        <p>Изучи устройство компьютера с дополненной реальностью</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-button active" onclick="openTab('home')">🏠 Главная</button>
+        <button class="tab-button" onclick="openTab('components')">🔧 Компоненты</button>
+        <button class="tab-button" onclick="openTab('ar')">🥽 AR-тренажер</button>
+        <button class="tab-button" onclick="openTab('quiz')">📝 Тест</button>
+        <button class="tab-button" onclick="openTab('about')">ℹ️ О проекте</button>
+    </div>
+
+    <div class="container">
+        <!-- Вкладка Главная -->
+        <div id="home" class="tab-content active">
+            <h2>Добро пожаловать!</h2>
+            <p>Этот сайт поможет тебе научиться собирать компьютер с помощью дополненной реальности.</p>
+            <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem;">
+                <h3>Почему AR эффективен?</h3>
+                <ul style="margin-left: 2rem;">
+                    <li>Визуализация компонентов в реальном масштабе</li>
+                    <li>Интерактивное взаимодействие с моделями</li>
+                    <li>Безопасная тренировка без риска повредить детали</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Вкладка Компоненты -->
+        <div id="components" class="tab-content">
+            <h2>Компоненты системного блока</h2>
+            <div class="components-grid">
+                <div class="component-card" onclick="alert('Процессор - мозг компьютера')">
+                    <h3>Процессор (CPU)</h3>
+                    <p>Мозг компьютера, выполняет вычисления.</p>
+                </div>
+                <div class="component-card" onclick="alert('Материнская плата - основа ПК')">
+                    <h3>Материнская плата</h3>
+                    <p>Связывает все компоненты вместе.</p>
+                </div>
+                <div class="component-card" onclick="alert('Видеокарта отвечает за графику')">
+                    <h3>Видеокарта (GPU)</h3>
+                    <p>Отвечает за графику и изображение.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка AR-тренажер -->
+        <div id="ar" class="tab-content">
+            <h2>🥽 Тренажер в дополненной реальности</h2>
+            <p>Наведи камеру на маркер Hiro, чтобы увидеть 3D-модель</p>
+            
+            <div class="ar-container" id="arContainer">
+                <div class="ar-info" id="arInfoLabel">🔧 Модель: Материнская плата</div>
+                <div class="ar-controls">
+                    <button id="btnMotherboard">🔧 Мат. плата</button>
+                    <button id="btnCpu">⚙️ Процессор</button>
+                </div>
+                
+                <!-- AR-сцена будет вставлена сюда -->
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1rem; background: #f0f0f0; border-radius: 8px;">
+                <h4>Инструкция:</h4>
+                <ol style="margin-left: 1.5rem;">
+                    <li>Разреши доступ к камере</li>
+                    <li>Распечатай или открой на другом устройстве <a href="https://ar-js-org.github.io/AR.js/aframe/examples/basic/pattern-files/pattern-hiro.png" target="_blank">маркер Hiro</a></li>
+                    <li>Наведи камеру телефона на маркер</li>
+                    <li>Увидишь 3D-модель компонента</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Вкладка Тест -->
+        <div id="quiz" class="tab-content">
+            <div class="quiz-section">
+                <h2>📝 Проверь знания</h2>
+                <div class="quiz-question">
+                    <p><strong>Какой компонент называют "мозгом" компьютера?</strong></p>
+                    <label class="quiz-option"><input type="radio" name="q1" value="cpu"> Процессор</label>
+                    <label class="quiz-option"><input type="radio" name="q1" value="gpu"> Видеокарта</label>
+                    <label class="quiz-option"><input type="radio" name="q1" value="ram"> Оперативная память</label>
+                </div>
+                <button class="quiz-button" onclick="checkQuiz()">Проверить ответы</button>
+                <div id="quizResult" class="quiz-result" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка О проекте -->
+        <div id="about" class="tab-content">
+            <div style="background: white; padding: 2rem; border-radius: 10px;">
+                <h2>О проекте</h2>
+                <p>Разрабатывается в рамках учебной практики.</p>
+                <p>Тема: "Веб-ориентированная система дополненной реальности для обучения сборке системного блока"</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 AR Сборка ПК. Учебный проект.</p>
+    </footer>
+
+    <script>
+        // Переключение вкладок
+        function openTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(t => t.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Если открыли AR-вкладку и сцена еще не создана — создаем
+            if (tabName === 'ar' && !window.arSceneCreated) {
+                createARScene();
+            }
+        }
+
+        // Создание AR-сцены внутри контейнера
+        function createARScene() {
+            const container = document.getElementById('arContainer');
+            
+            // Создаем AR-сцену
+            const scene = document.createElement('a-scene');
+            scene.setAttribute('embedded', '');
+            scene.setAttribute('arjs', 'sourceType: webcam; debugUIEnabled: false;');
+            scene.setAttribute('vr-mode-ui', 'enabled: false');
+            scene.style.width = '100%';
+            scene.style.height = '100%';
+            scene.style.position = 'absolute';
+            scene.style.top = '0';
+            scene.style.left = '0';
+
+            // Маркер Hiro
+            const marker = document.createElement('a-marker');
+            marker.setAttribute('preset', 'hiro');
+
+            // Контейнер для моделей
+            const modelContainer = document.createElement('a-entity');
+            modelContainer.setAttribute('id', 'modelContainer');
+
+            // Модель материнской платы (тестовая)
+            const modelMb = document.createElement('a-entity');
+            modelMb.setAttribute('id', 'motherboardModel');
+            modelMb.setAttribute('gltf-model', 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/DamagedHelmet/glTF/DamagedHelmet.gltf');
+            modelMb.setAttribute('scale', '0.5 0.5 0.5');
+            modelMb.setAttribute('position', '0 0 0');
+            modelMb.setAttribute('visible', 'true');
+
+            // Модель процессора (тестовая)
+            const modelCpu = document.createElement('a-entity');
+            modelCpu.setAttribute('id', 'cpuModel');
+            modelCpu.setAttribute('gltf-model', 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/MetalRoughSpheres/glTF/MetalRoughSpheres.gltf');
+            modelCpu.setAttribute('scale', '0.4 0.4 0.4');
+            modelCpu.setAttribute('position', '0 0.3 0');
+            modelCpu.setAttribute('visible', 'false');
+
+            modelContainer.appendChild(modelMb);
+            modelContainer.appendChild(modelCpu);
+            marker.appendChild(modelContainer);
+            scene.appendChild(marker);
+
+            // Камера
+            const camera = document.createElement('a-entity');
+            camera.setAttribute('camera', '');
+            scene.appendChild(camera);
+
+            container.appendChild(scene);
+            window.arSceneCreated = true;
+
+            // Назначаем обработчики кнопок
+            document.getElementById('btnMotherboard').onclick = function() {
+                document.getElementById('motherboardModel').setAttribute('visible', 'true');
+                document.getElementById('cpuModel').setAttribute('visible', 'false');
+                document.getElementById('arInfoLabel').textContent = '🔧 Модель: Материнская плата';
+            };
+            
+            document.getElementById('btnCpu').onclick = function() {
+                document.getElementById('motherboardModel').setAttribute('visible', 'false');
+                document.getElementById('cpuModel').setAttribute('visible', 'true');
+                document.getElementById('arInfoLabel').textContent = '⚙️ Модель: Процессор';
+            };
+        }
+
+        // Проверка теста
+        function checkQuiz() {
+            const selected = document.querySelector('input[name="q1"]:checked');
+            const resultDiv = document.getElementById('quizResult');
+            if (selected && selected.value === 'cpu') {
+                resultDiv.textContent = '✅ Правильно! Процессор - это мозг компьютера.';
+                resultDiv.className = 'quiz-result success';
+            } else if (selected) {
+                resultDiv.textContent = '❌ Неправильно. Попробуй еще раз.';
+                resultDiv.className = 'quiz-result error';
+            } else {
+                resultDiv.textContent = '❓ Выбери ответ!';
+                resultDiv.className = 'quiz-result error';
+            }
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
